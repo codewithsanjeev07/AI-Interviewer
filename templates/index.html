@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en" class="h-full bg-slate-50">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Interview Preparation Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+            boxShadow: {
+              soft: "0 10px 30px rgba(15, 23, 42, 0.08)",
+              panel: "0 20px 50px rgba(15, 23, 42, 0.10)",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .scrollbar-thin::-webkit-scrollbar {
+        width: 8px;
+      }
+      .scrollbar-thin::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.45);
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+
+  <body class="h-full font-sans text-slate-800 antialiased">
+    <div class="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.10),_transparent_28%),radial-gradient(circle_at_top_right,_rgba(125,211,252,0.10),_transparent_24%)]">
+      <div class="mx-auto flex min-h-screen max-w-[1600px]">
+        <aside
+          id="sidebar"
+          class="sticky top-0 hidden h-screen w-[220px] shrink-0 border-r border-slate-200 bg-white/60 px-4 py-4 backdrop-blur-md transition-all duration-300 lg:block"
+        >
+          <div class="flex h-full flex-col">
+            <div class="mb-8 flex items-center gap-3">
+              <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-sm font-bold text-white shadow-soft">
+                AI
+              </div>
+              <div id="sidebarBrandText">
+                <p class="text-sm font-semibold text-slate-800">Interview Coach</p>
+                <p class="text-xs text-slate-500">Preparation Platform</p>
+              </div>
+            </div>
+
+            <div class="mb-4 flex items-center justify-between">
+              <p id="settingsLabel" class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                Settings
+              </p>
+              <button
+                type="button"
+                id="sidebarToggle"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-white/80 hover:text-slate-800"
+                aria-label="Collapse sidebar"
+              >
+                <i data-lucide="panel-left-close" class="h-4 w-4"></i>
+              </button>
+            </div>
+
+            <form
+              method="POST"
+              action="{{ url_for('start_interview') }}"
+              enctype="multipart/form-data"
+              class="flex flex-1 flex-col"
+            >
+              <div id="sidebarFields" class="space-y-5">
+                <label class="block">
+                  <span class="mb-2 block text-sm font-medium text-slate-600">Role</span>
+                  <select
+                    name="role"
+                    class="w-full border-0 border-b border-slate-200 bg-transparent px-0 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-0"
+                  >
+                    {% for option in roles %}
+                      <option value="{{ option }}" {% if role == option %}selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+
+                <label class="block">
+                  <span class="mb-2 block text-sm font-medium text-slate-600">Difficulty</span>
+                  <select
+                    name="level"
+                    class="w-full border-0 border-b border-slate-200 bg-transparent px-0 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-0"
+                  >
+                    <option value="beginner" {% if level == "beginner" %}selected{% endif %}>Beginner</option>
+                    <option value="intermediate" {% if level == "intermediate" %}selected{% endif %}>Intermediate</option>
+                    <option value="advanced" {% if level == "advanced" %}selected{% endif %}>Advanced</option>
+                  </select>
+                </label>
+
+                <label class="block">
+                  <span class="mb-2 block text-sm font-medium text-slate-600">Interview Type</span>
+                  <select
+                    name="interview_type"
+                    class="w-full border-0 border-b border-slate-200 bg-transparent px-0 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-0"
+                  >
+                    {% for item in types %}
+                      <option value="{{ item }}" {% if interview_type == item %}selected{% endif %}>{{ item }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+
+                <label class="block">
+                  <span class="mb-2 block text-sm font-medium text-slate-600">Mode</span>
+                  <select
+                    name="mode"
+                    id="modeSelect"
+                    class="w-full border-0 border-b border-slate-200 bg-transparent px-0 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-0"
+                  >
+                    <option value="text" {% if mode == "text" %}selected{% endif %}>Text</option>
+                    <option value="voice" {% if mode == "voice" %}selected{% endif %}>Voice</option>
+                    <option value="video" {% if mode == "video" %}selected{% endif %}>Video</option>
+                  </select>
+                </label>
+
+                <label class="block">
+                  <span class="mb-2 block text-sm font-medium text-slate-600">Resume Upload</span>
+                  <input
+                    type="file"
+                    name="resume"
+                    accept=".pdf,.txt,.md,.doc,.docx"
+                    class="block w-full text-sm text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200"
+                  />
+                </label>
+
+                {% if current_resume_filename %}
+                  <div class="rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-3 text-sm text-slate-600">
+                    <span class="font-medium text-slate-700">Attached resume:</span>
+                    {{ current_resume_filename }}
+                  </div>
+                {% endif %}
+
+                <label class="flex items-center gap-3 pt-2 text-sm text-slate-500">
+                  <input
+                    type="checkbox"
+                    name="simulation_mode"
+                    {% if simulation_mode %}checked{% endif %}
+                    class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  />
+                  <span>Real interview simulation</span>
+                </label>
+              </div>
+
+              <div class="mt-auto pt-8">
+                <button
+                  type="submit"
+                  class="inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                >
+                  Start Interview
+                </button>
+              </div>
+            </form>
+          </div>
+        </aside>
+
+        <main class="flex min-w-0 flex-1 items-center justify-center px-6 py-8 lg:px-10">
+          <div class="w-full max-w-[720px]">
+            <div class="mb-20">
+              <div class="mb-4 flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                  {{ role }}
+                </span>
+                <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
+                  {{ difficulty }}
+                </span>
+                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                  {{ interview_type }}
+                </span>
+                {% if simulation_mode %}
+                  <span class="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
+                    <i data-lucide="timer-reset" class="h-3.5 w-3.5"></i>
+                    <span id="simulationTimer">02:00</span>
+                  </span>
+                {% endif %}
+              </div>
+
+              <p class="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Current Question</p>
+              <h1 class="max-w-[720px] text-lg font-semibold leading-8 text-slate-800">
+                {{ current_question.question if current_question else 'Start an interview session to get your first question.' }}
+              </h1>
+
+              {% if current_question and current_question.hint %}
+                <div class="mt-6 inline-flex max-w-[720px] items-start gap-3 rounded-2xl border border-amber-100 bg-amber-50/80 px-4 py-3 text-sm text-amber-800">
+                  <i data-lucide="lightbulb" class="mt-0.5 h-4 w-4 shrink-0"></i>
+                  <span>{{ current_question.hint }}</span>
+                </div>
+              {% endif %}
+
+              {% if show_resume_guidance and resume_skills %}
+                <div class="mt-4 inline-flex max-w-[720px] items-start gap-3 rounded-2xl border border-blue-100 bg-blue-50/80 px-4 py-3 text-sm text-blue-800">
+                  <i data-lucide="briefcase-business" class="mt-0.5 h-4 w-4 shrink-0"></i>
+                  <span>
+                    If it fits naturally, connect your answer to your resume experience with {{ resume_skills[0] }}.
+                  </span>
+                </div>
+              {% endif %}
+            </div>
+
+            {% if mode == "video" %}
+              <section class="relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-200/40 bg-black shadow-xl">
+                <div class="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between p-4">
+                  <span
+                    id="recordingStatusBadge"
+                    class="inline-flex items-center gap-2 rounded-full bg-slate-900/55 px-3 py-1 text-xs font-medium text-white shadow-sm backdrop-blur-sm"
+                  >
+                    <span
+                      id="recordingStatusDot"
+                      class="h-2 w-2 rounded-full bg-slate-300"
+                    ></span>
+                    <span id="recordingStatusText">Idle</span>
+                  </span>
+
+                  <span class="rounded-full bg-black/40 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                    <span id="recordingTimer">00:00</span>
+                  </span>
+                </div>
+
+                <video
+                  id="cameraPreview"
+                  class="absolute inset-0 z-0 h-full w-full object-cover"
+                  autoplay
+                  muted
+                  playsinline
+                ></video>
+
+                <video
+                  id="recordedPreview"
+                  class="absolute inset-0 z-10 hidden h-full w-full object-cover"
+                  controls
+                  playsinline
+                  {% if not uploaded_video_url %}hidden{% endif %}
+                >
+                  {% if uploaded_video_url %}
+                    <source src="{{ uploaded_video_url }}" />
+                  {% endif %}
+                </video>
+
+                <div
+                  id="recordedEmpty"
+                  class="absolute inset-0 z-10 flex items-center justify-center text-sm text-slate-400 {% if uploaded_video_url %}hidden{% endif %}"
+                >
+                  Live camera preview
+                </div>
+
+                <div class="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-full bg-white/20 px-4 py-2 backdrop-blur-md">
+                  <button
+                    type="button"
+                    id="enableCamera"
+                    class="rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-white"
+                  >
+                    Enable
+                  </button>
+                  <button
+                    type="button"
+                    id="startRecording"
+                    class="rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+                  >
+                    Record
+                  </button>
+                  <button
+                    type="button"
+                    id="stopRecording"
+                    class="rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled
+                  >
+                    Stop
+                  </button>
+                  <button
+                    type="button"
+                    id="uploadRecording"
+                    class="rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled
+                  >
+                    Upload
+                  </button>
+                </div>
+
+                <div class="pointer-events-none absolute inset-x-0 bottom-20 z-20 flex justify-center px-4">
+                  <div
+                    id="uploadFeedback"
+                    class="hidden min-w-[220px] rounded-2xl bg-black/55 px-4 py-2.5 text-center text-sm font-medium text-white backdrop-blur-sm"
+                  ></div>
+                </div>
+              </section>
+            {% else %}
+              <section class="rounded-2xl border border-slate-200/50 bg-white/70 p-6 shadow-panel backdrop-blur-md">
+                <div class="mb-4 flex items-center justify-between">
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{{ mode|capitalize }} Mode</p>
+                    <h2 class="mt-1 text-lg font-semibold text-slate-800">Answer Workspace</h2>
+                  </div>
+                  <div class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                    {{ mode|capitalize }}
+                  </div>
+                </div>
+                <p class="text-sm text-slate-500">
+                  {% if mode == "voice" %}
+                    Use transcript capture and answer naturally. Keep your delivery calm and structured.
+                  {% else %}
+                    Type a concise, structured answer with one example and one tradeoff.
+                  {% endif %}
+                </p>
+              </section>
+            {% endif %}
+
+            <section class="mt-8 rounded-2xl border border-slate-200/50 bg-white/70 p-6 shadow-soft backdrop-blur-md">
+              <form method="POST" action="{{ url_for('evaluate_route') }}" id="evaluationForm" class="space-y-6">
+                <input type="hidden" name="uploaded_video_url" id="uploadedVideoUrl" value="{{ uploaded_video_url or '' }}" />
+
+                <div class="flex items-center justify-between gap-4">
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Your Answer</p>
+                    <h3 class="mt-1 text-base font-semibold text-slate-800">Transcript / Response</h3>
+                  </div>
+                  <span class="text-sm text-slate-500"><span id="charCount">{{ answer_text|length }}</span> chars</span>
+                </div>
+
+                <label class="block">
+                  <textarea
+                    id="answer"
+                    name="answer"
+                    rows="8"
+                    class="w-full rounded-2xl border border-slate-200 bg-white/80 px-4 py-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                    placeholder="Start with a direct answer, explain why it works, add one example, and close with a tradeoff or practical decision."
+                  >{{ answer_text }}</textarea>
+                </label>
+
+                {% if inline_error %}
+                  <div id="inlineErrorBox" class="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                    <i data-lucide="circle-alert" class="h-4 w-4 shrink-0"></i>
+                    <span>{{ inline_error }}</span>
+                  </div>
+                {% endif %}
+
+                <div class="grid gap-4 md:grid-cols-3">
+                  <label class="block">
+                    <span class="mb-2 block text-sm font-medium text-slate-600">Words Per Minute</span>
+                    <input
+                      type="number"
+                      name="wpm"
+                      value="135"
+                      min="0"
+                      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                    />
+                  </label>
+
+                  <label class="block">
+                    <span class="mb-2 block text-sm font-medium text-slate-600">Filler Words</span>
+                    <input
+                      type="number"
+                      name="fillers"
+                      value="2"
+                      min="0"
+                      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                    />
+                  </label>
+
+                  <label class="block">
+                    <span class="mb-2 block text-sm font-medium text-slate-600">Pause Duration</span>
+                    <input
+                      type="number"
+                      name="pauses"
+                      value="1.5"
+                      min="0"
+                      step="0.5"
+                      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                    />
+                  </label>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    id="startVoice"
+                    class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                  >
+                    Start Transcript Capture
+                  </button>
+                  <button
+                    type="button"
+                    id="stopVoice"
+                    class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                  >
+                    Stop Transcript
+                  </button>
+                  <div id="voiceStatus" class="text-sm text-slate-500">Transcript capture ready</div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    type="submit"
+                    class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                  >
+                    Evaluate Answer
+                  </button>
+
+                  <button
+                    type="submit"
+                    formaction="{{ url_for('next_question') }}"
+                    formmethod="post"
+                    class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                  >
+                    Next Question
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            {% if evaluation and score_values %}
+              <section class="mt-8 space-y-6">
+                <div class="flex items-center justify-between gap-4">
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">AI Coach Feedback</p>
+                    <h2 class="mt-1 text-xl font-semibold text-slate-800">Review your answer</h2>
+                  </div>
+                  <span class="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
+                    {{ evaluation.evaluation.scores.overall }}
+                  </span>
+                </div>
+
+                <section class="rounded-2xl border border-slate-200/50 bg-white/80 p-6 shadow-soft">
+                  <h3 class="text-base font-semibold text-slate-800">Coach Feedback</h3>
+                  <p class="mt-3 text-sm leading-7 text-slate-600">{{ evaluation.evaluation.final_feedback }}</p>
+                  {% if evaluation.evaluation.comparison_feedback %}
+                    <p class="mt-3 text-sm font-medium text-blue-700">{{ evaluation.evaluation.comparison_feedback }}</p>
+                  {% endif %}
+                </section>
+
+                <div class="grid gap-6 lg:grid-cols-2">
+                  <section class="rounded-2xl border border-slate-200/50 bg-white/80 p-6 shadow-soft">
+                    <h3 class="text-base font-semibold text-slate-800">Strong Points</h3>
+                    <ul class="mt-4 space-y-3 text-sm text-slate-600">
+                      {% for item in evaluation.evaluation.strengths %}
+                        <li class="flex gap-3">
+                          <span class="mt-0.5 text-emerald-600">✔</span>
+                          <span>{{ item }}</span>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  </section>
+
+                  <section class="rounded-2xl border border-slate-200/50 bg-white/80 p-6 shadow-soft">
+                    <h3 class="text-base font-semibold text-slate-800">Improve Next</h3>
+                    <ul class="mt-4 space-y-3 text-sm text-slate-600">
+                      {% for item in evaluation.evaluation.improvements %}
+                        <li class="flex gap-3">
+                          <span class="mt-0.5 text-amber-500">⚠</span>
+                          <span>{{ item }}</span>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  </section>
+                </div>
+
+                <section class="rounded-2xl border border-slate-200/50 bg-white/80 p-6 shadow-soft">
+                  <h3 class="text-base font-semibold text-slate-800">Ideal Answer</h3>
+                  <p class="mt-4 whitespace-pre-line text-sm leading-7 text-slate-600">{{ evaluation.model_answer }}</p>
+                </section>
+
+                <section class="rounded-2xl border border-slate-200/50 bg-white/80 p-6 shadow-soft">
+                  <h3 class="text-base font-semibold text-slate-800">Comparison</h3>
+
+                  <div class="mt-5 grid gap-6 lg:grid-cols-2">
+                    <div>
+                      <p class="mb-3 text-sm font-semibold text-slate-700">You Covered</p>
+                      <div class="flex flex-wrap gap-2">
+                        {% for item in evaluation.comparison.matched_points %}
+                          <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{{ item }}</span>
+                        {% else %}
+                          <span class="text-sm text-slate-500">Nothing strong enough yet.</span>
+                        {% endfor %}
+                      </div>
+                    </div>
+
+                    <div>
+                      <p class="mb-3 text-sm font-semibold text-slate-700">Missing Concepts</p>
+                      <div class="flex flex-wrap gap-2">
+                        {% for item in evaluation.comparison.gaps %}
+                          <span class="rounded-full bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700">{{ item }}</span>
+                        {% else %}
+                          <span class="text-sm text-slate-500">No major gaps detected.</span>
+                        {% endfor %}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="rounded-2xl border border-slate-200/50 bg-white/80 p-6 shadow-soft">
+                  <h3 class="text-base font-semibold text-slate-800">Missing Concepts</h3>
+                  <div class="mt-4 flex flex-wrap gap-2">
+                    {% for item in evaluation.evaluation.text_answer_analysis.missing_concepts %}
+                      <span class="rounded-full bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700">{{ item }}</span>
+                    {% else %}
+                      <span class="text-sm text-slate-500">None</span>
+                    {% endfor %}
+                  </div>
+                </section>
+
+                <details class="rounded-2xl border border-slate-200/50 bg-white/80 p-6 shadow-soft">
+                  <summary class="cursor-pointer text-sm font-semibold text-slate-800">Detailed Scores</summary>
+                  <div class="mt-5 grid gap-4 md:grid-cols-2">
+                    {% for label, key in [
+                      ('Clarity', 'clarity'),
+                      ('Technical Accuracy', 'technical_depth'),
+                      ('Completeness', 'completeness'),
+                      ('Confidence', 'confidence'),
+                      ('Communication', 'communication')
+                    ] %}
+                      <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-4">
+                        <div class="mb-2 flex items-center justify-between gap-3">
+                          <span class="text-sm text-slate-500">{{ label }}</span>
+                          <strong class="text-sm font-semibold text-slate-800">{{ evaluation.evaluation.scores[key] }}</strong>
+                        </div>
+                        <div class="h-2 overflow-hidden rounded-full bg-slate-200">
+                          <div
+                            class="h-full rounded-full bg-blue-600"
+                            style="width: {{ score_values[key] * 10 }}%;"
+                          ></div>
+                        </div>
+                      </div>
+                    {% endfor %}
+                  </div>
+                </details>
+              </section>
+            {% endif %}
+          </div>
+        </main>
+
+        <section class="sticky top-0 hidden h-screen w-[280px] shrink-0 border-l border-slate-200 bg-white/50 px-5 py-6 backdrop-blur-md xl:block">
+          <div class="mb-6">
+            <p class="text-sm font-semibold text-slate-800">Live Feedback</p>
+            <p class="mt-1 text-sm text-slate-500">Minimal cues while you answer</p>
+          </div>
+
+          <div class="space-y-4">
+            <div class="rounded-xl border border-slate-200/40 bg-white/70 p-4 shadow-sm">
+              <p class="text-sm text-slate-500">Speaking Speed</p>
+              <p class="mt-2 text-xl font-semibold text-slate-800" id="liveWpmValue">135 WPM</p>
+            </div>
+
+            <div class="rounded-xl border border-slate-200/40 bg-white/70 p-4 shadow-sm">
+              <p class="text-sm text-slate-500">Filler Words</p>
+              <p class="mt-2 text-xl font-semibold text-slate-800" id="liveFillerValue">2</p>
+            </div>
+
+            <div class="rounded-xl border border-slate-200/40 bg-white/70 p-4 shadow-sm">
+              <p class="text-sm text-slate-500">Confidence Indicator</p>
+              <p class="mt-2 text-xl font-semibold text-emerald-600" id="liveConfidenceValue">Steady</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      window.APP_MODE = {{ mode|default('text', true)|tojson }};
+      window.UPLOAD_VIDEO_URL = {{ url_for('upload_video')|tojson }};
+      window.DASHBOARD_CHARTS = {{ (dashboard.charts if dashboard and dashboard.charts else {})|tojson }};
+      window.SIMULATION_MODE = {{ simulation_mode|default(false, true)|tojson }};
+    </script>
+
+    <script>
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+
+      const sidebar = document.getElementById("sidebar");
+      const sidebarToggle = document.getElementById("sidebarToggle");
+      const sidebarBrandText = document.getElementById("sidebarBrandText");
+      const sidebarFields = document.getElementById("sidebarFields");
+      const settingsLabel = document.getElementById("settingsLabel");
+      let collapsed = false;
+
+      sidebarToggle?.addEventListener("click", () => {
+        collapsed = !collapsed;
+
+        if (collapsed) {
+          sidebar.classList.remove("w-[220px]");
+          sidebar.classList.add("w-[72px]");
+          sidebarBrandText?.classList.add("hidden");
+          sidebarFields?.classList.add("hidden");
+          settingsLabel?.classList.add("hidden");
+        } else {
+          sidebar.classList.remove("w-[72px]");
+          sidebar.classList.add("w-[220px]");
+          sidebarBrandText?.classList.remove("hidden");
+          sidebarFields?.classList.remove("hidden");
+          settingsLabel?.classList.remove("hidden");
+        }
+      });
+
+      const answerBox = document.getElementById("answer");
+      const charCount = document.getElementById("charCount");
+      const inlineErrorBox = document.getElementById("inlineErrorBox");
+      const liveWpmValue = document.getElementById("liveWpmValue");
+      const liveFillerValue = document.getElementById("liveFillerValue");
+      const liveConfidenceValue = document.getElementById("liveConfidenceValue");
+      const wpmInput = document.querySelector('input[name="wpm"]');
+      const fillerInput = document.querySelector('input[name="fillers"]');
+
+      function updateCharCount() {
+        if (answerBox && charCount) {
+          charCount.textContent = answerBox.value.length;
+        }
+      }
+
+      function clearInlineError() {
+        if (inlineErrorBox) {
+          inlineErrorBox.classList.add("hidden");
+        }
+      }
+
+      function updateLiveMetrics() {
+        const wpm = Number(wpmInput?.value || 135);
+        const fillers = Number(fillerInput?.value || 2);
+
+        if (liveWpmValue) liveWpmValue.textContent = `${wpm} WPM`;
+        if (liveFillerValue) liveFillerValue.textContent = `${fillers}`;
+
+        let confidence = "Steady";
+        if (wpm < 105 || fillers > 5) confidence = "Needs control";
+        else if (wpm > 175 || fillers > 2) confidence = "A bit rushed";
+        if (liveConfidenceValue) liveConfidenceValue.textContent = confidence;
+      }
+
+      answerBox?.addEventListener("input", () => {
+        updateCharCount();
+        if (answerBox.value.trim()) {
+          clearInlineError();
+        }
+      });
+      wpmInput?.addEventListener("input", updateLiveMetrics);
+      fillerInput?.addEventListener("input", updateLiveMetrics);
+      updateCharCount();
+      updateLiveMetrics();
+
+      let speechRecognition = null;
+      let finalTranscript = answerBox ? answerBox.value.trim() : "";
+      const transcriptFallbackMessage = "Video answer uploaded but transcript not provided.";
+      const startVoiceButton = document.getElementById("startVoice");
+      const stopVoiceButton = document.getElementById("stopVoice");
+      const voiceStatus = document.getElementById("voiceStatus");
+
+      if (startVoiceButton && ("webkitSpeechRecognition" in window || "SpeechRecognition" in window)) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        speechRecognition = new SpeechRecognition();
+        speechRecognition.continuous = true;
+        speechRecognition.interimResults = true;
+        speechRecognition.lang = "en-US";
+
+        speechRecognition.onstart = () => {
+          if (voiceStatus) voiceStatus.textContent = "Listening...";
+        };
+
+        speechRecognition.onerror = (event) => {
+          if (voiceStatus) voiceStatus.textContent = `Transcript capture failed: ${event.error}`;
+        };
+
+        speechRecognition.onend = () => {
+          if (voiceStatus) voiceStatus.textContent = "Transcript capture stopped";
+        };
+
+        speechRecognition.onresult = (event) => {
+          let interimTranscript = "";
+          for (let index = event.resultIndex; index < event.results.length; index += 1) {
+            const transcript = event.results[index][0].transcript.trim();
+            if (event.results[index].isFinal) {
+              finalTranscript += ` ${transcript}`;
+            } else {
+              interimTranscript += ` ${transcript}`;
+            }
+          }
+          if (answerBox) {
+            answerBox.value = `${finalTranscript} ${interimTranscript}`.trim();
+            answerBox.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        };
+
+        startVoiceButton.addEventListener("click", () => {
+          clearInlineError();
+          if (answerBox && answerBox.value.trim() === transcriptFallbackMessage) {
+            answerBox.value = "";
+            answerBox.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          finalTranscript = answerBox ? answerBox.value.trim() : "";
+          try {
+            speechRecognition.start();
+          } catch {
+            if (voiceStatus) voiceStatus.textContent = "Transcript capture is already running";
+          }
+        });
+
+        stopVoiceButton?.addEventListener("click", () => {
+          speechRecognition.stop();
+          finalTranscript = answerBox ? answerBox.value.trim() : "";
+        });
+      } else if (voiceStatus) {
+        voiceStatus.textContent = "Speech recognition works best in Chrome or Edge.";
+      }
+
+      const enableCameraButton = document.getElementById("enableCamera");
+      const startRecordingButton = document.getElementById("startRecording");
+      const stopRecordingButton = document.getElementById("stopRecording");
+      const uploadRecordingButton = document.getElementById("uploadRecording");
+      const cameraPreview = document.getElementById("cameraPreview");
+      const recordedPreview = document.getElementById("recordedPreview");
+      const recordedEmpty = document.getElementById("recordedEmpty");
+      const uploadedVideoUrlInput = document.getElementById("uploadedVideoUrl");
+      const recordingTimer = document.getElementById("recordingTimer");
+      const recordingStatusBadge = document.getElementById("recordingStatusBadge");
+      const recordingStatusDot = document.getElementById("recordingStatusDot");
+      const recordingStatusText = document.getElementById("recordingStatusText");
+      const uploadFeedback = document.getElementById("uploadFeedback");
+
+      let mediaStream = null;
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let recordedBlob = null;
+      let timerInterval = null;
+      let elapsedSeconds = 0;
+      let activePreviewUrl = null;
+      let recordingState = "idle";
+      let uploadState = "idle";
+
+      function formatTime(totalSeconds) {
+        const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+        const seconds = String(totalSeconds % 60).padStart(2, "0");
+        return `${minutes}:${seconds}`;
+      }
+
+      function startTimer(node) {
+        elapsedSeconds = 0;
+        if (node) node.textContent = "00:00";
+        if (recordingState === "recording" && recordingStatusText) {
+          recordingStatusText.textContent = "Recording | 00:00";
+        }
+        timerInterval = window.setInterval(() => {
+          elapsedSeconds += 1;
+          const formatted = formatTime(elapsedSeconds);
+          if (node) node.textContent = formatted;
+          if (recordingState === "recording" && recordingStatusText) {
+            recordingStatusText.textContent = `Recording | ${formatted}`;
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          window.clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function setUploadState(nextState, message = "") {
+        uploadState = nextState;
+        if (!uploadFeedback || !uploadRecordingButton) return;
+
+        uploadFeedback.className =
+          "hidden min-w-[220px] rounded-2xl px-4 py-2.5 text-center text-sm font-medium text-white backdrop-blur-sm";
+
+        if (nextState === "idle") {
+          uploadRecordingButton.disabled = !recordedBlob;
+          uploadRecordingButton.textContent = recordedBlob ? "Upload" : "Upload";
+          return;
+        }
+
+        if (nextState === "uploading") {
+          uploadFeedback.classList.remove("hidden");
+          uploadFeedback.classList.add("bg-blue-600/85");
+          uploadFeedback.textContent = message || "Uploading...";
+          uploadRecordingButton.disabled = true;
+          uploadRecordingButton.textContent = "Uploading...";
+          return;
+        }
+
+        if (nextState === "success") {
+          uploadFeedback.classList.remove("hidden");
+          uploadFeedback.classList.add("bg-emerald-600/85");
+          uploadFeedback.textContent = message || "Upload complete";
+          uploadRecordingButton.disabled = false;
+          uploadRecordingButton.textContent = "Re-upload";
+          return;
+        }
+
+        if (nextState === "error") {
+          uploadFeedback.classList.remove("hidden");
+          uploadFeedback.classList.add("bg-rose-600/85");
+          uploadFeedback.textContent = message || "Upload failed, try again";
+          uploadRecordingButton.disabled = false;
+          uploadRecordingButton.textContent = "Upload";
+        }
+      }
+
+      function stopMediaStream() {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach((track) => track.stop());
+          mediaStream = null;
+        }
+      }
+
+      function clearRecordedPreview() {
+        if (activePreviewUrl) {
+          URL.revokeObjectURL(activePreviewUrl);
+          activePreviewUrl = null;
+        }
+
+        if (recordedPreview) {
+          recordedPreview.pause();
+          recordedPreview.removeAttribute("src");
+          recordedPreview.load();
+          recordedPreview.hidden = true;
+          recordedPreview.classList.add("hidden");
+        }
+
+        if (uploadedVideoUrlInput) {
+          uploadedVideoUrlInput.value = "";
+        }
+
+        setUploadState("idle");
+      }
+
+      function setRecordingState(nextState) {
+        recordingState = nextState;
+
+        if (!recordingStatusBadge || !recordingStatusText || !recordingStatusDot) {
+          return;
+        }
+
+        recordingStatusBadge.className =
+          "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium text-white shadow-sm backdrop-blur-sm";
+
+        if (nextState === "recording") {
+          recordingStatusBadge.classList.add("bg-red-500/90");
+          recordingStatusDot.className = "h-2 w-2 rounded-full bg-white animate-pulse";
+          recordingStatusText.textContent = "Recording | 00:00";
+          if (recordingTimer) recordingTimer.textContent = "00:00";
+          startRecordingButton.textContent = "Recording...";
+          startRecordingButton.disabled = true;
+          startRecordingButton.classList.add("opacity-70", "cursor-not-allowed");
+          stopRecordingButton.disabled = false;
+          uploadRecordingButton.disabled = true;
+          enableCameraButton.disabled = true;
+          enableCameraButton.classList.add("opacity-60", "cursor-not-allowed");
+          if (recordedEmpty) recordedEmpty.textContent = "Recording in progress...";
+        } else if (nextState === "preview") {
+          recordingStatusBadge.classList.add("bg-slate-900/70");
+          recordingStatusDot.className = "h-2 w-2 rounded-full bg-emerald-400";
+          recordingStatusText.textContent = "Preview ready";
+          if (recordingTimer) recordingTimer.textContent = formatTime(elapsedSeconds);
+          startRecordingButton.textContent = "Record Again";
+          startRecordingButton.disabled = false;
+          startRecordingButton.classList.remove("opacity-70", "cursor-not-allowed");
+          stopRecordingButton.disabled = true;
+          uploadRecordingButton.disabled = false;
+          enableCameraButton.disabled = false;
+          enableCameraButton.classList.remove("opacity-60", "cursor-not-allowed");
+        } else {
+          recordingStatusBadge.classList.add("bg-slate-900/55");
+          recordingStatusDot.className = "h-2 w-2 rounded-full bg-slate-300";
+          recordingStatusText.textContent = "Idle";
+          if (recordingTimer) recordingTimer.textContent = "00:00";
+          startRecordingButton.textContent = "Record";
+          startRecordingButton.disabled = false;
+          startRecordingButton.classList.remove("opacity-70", "cursor-not-allowed");
+          stopRecordingButton.disabled = true;
+          uploadRecordingButton.disabled = !recordedBlob;
+          enableCameraButton.disabled = false;
+          enableCameraButton.classList.remove("opacity-60", "cursor-not-allowed");
+          if (recordedEmpty && !recordedEmpty.classList.contains("hidden")) {
+            recordedEmpty.textContent = mediaStream ? "Camera connected" : "Live camera preview";
+          }
+        }
+      }
+
+      async function enableCamera() {
+        if (!cameraPreview) return;
+        try {
+          stopMediaStream();
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: true,
+          });
+          cameraPreview.srcObject = mediaStream;
+          cameraPreview.hidden = false;
+
+          if (recordedPreview) {
+            recordedPreview.hidden = true;
+            recordedPreview.classList.add("hidden");
+          }
+
+          if (recordedEmpty) {
+            recordedEmpty.classList.remove("hidden");
+            recordedEmpty.textContent = "Camera connected";
+          }
+
+          if (recordingState !== "recording") {
+            setRecordingState("idle");
+          }
+
+          if (uploadState !== "success") {
+            setUploadState("idle");
+          }
+        } catch {
+          if (recordedEmpty) recordedEmpty.textContent = "Camera access failed";
+        }
+      }
+
+      enableCameraButton?.addEventListener("click", enableCamera);
+
+      startRecordingButton?.addEventListener("click", async () => {
+        clearInlineError();
+        setUploadState("idle");
+        if (uploadedVideoUrlInput) uploadedVideoUrlInput.value = "";
+
+        stopTimer();
+        clearRecordedPreview();
+        recordedChunks = [];
+        recordedBlob = null;
+        elapsedSeconds = 0;
+
+        if (recordedEmpty) {
+          recordedEmpty.classList.remove("hidden");
+        }
+
+        if (recordedPreview) {
+          recordedPreview.hidden = true;
+          recordedPreview.classList.add("hidden");
+        }
+
+        await enableCamera();
+        if (!mediaStream) return;
+
+        try {
+          mediaRecorder = new MediaRecorder(mediaStream, { mimeType: "video/webm" });
+        } catch {
+          mediaRecorder = new MediaRecorder(mediaStream);
+        }
+
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) recordedChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          recordedBlob = new Blob(recordedChunks, { type: "video/webm" });
+          activePreviewUrl = URL.createObjectURL(recordedBlob);
+
+          if (recordedPreview) {
+            recordedPreview.src = activePreviewUrl;
+            recordedPreview.hidden = false;
+            recordedPreview.classList.remove("hidden");
+          }
+
+          recordedEmpty?.classList.add("hidden");
+          stopMediaStream();
+
+          if (cameraPreview) {
+            cameraPreview.srcObject = null;
+          }
+
+          stopTimer();
+          setRecordingState("preview");
+        };
+
+        mediaRecorder.start();
+        setRecordingState("recording");
+        startTimer(recordingTimer);
+      });
+
+      stopRecordingButton?.addEventListener("click", () => {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+      });
+
+      uploadRecordingButton?.addEventListener("click", async () => {
+        if (!recordedBlob) return;
+
+        const formData = new FormData();
+        formData.append("video", recordedBlob, "interview-answer.webm");
+
+        try {
+          setUploadState("uploading", "Uploading...");
+
+          const response = await fetch(window.UPLOAD_VIDEO_URL, {
+            method: "POST",
+            body: formData,
+          });
+
+          const data = await response.json();
+
+          if (data.ok && uploadedVideoUrlInput) {
+            uploadedVideoUrlInput.value = data.url;
+            clearInlineError();
+
+            if (recordedPreview) {
+              recordedPreview.src = data.url;
+              recordedPreview.hidden = false;
+              recordedPreview.classList.remove("hidden");
+            }
+
+            if (recordedEmpty) {
+              recordedEmpty.classList.add("hidden");
+            }
+
+            if (data.transcribed && answerBox) {
+              answerBox.value = data.transcript || "";
+              finalTranscript = answerBox.value.trim();
+              answerBox.dispatchEvent(new Event("input", { bubbles: true }));
+              setUploadState("success", "Upload complete");
+              if (voiceStatus) voiceStatus.textContent = "Transcript added from uploaded video";
+            } else {
+              const message = data.transcription_error
+                ? `Upload complete, but transcription failed: ${data.transcription_error}`
+                : "Upload complete. Type your transcript manually, or use Start Transcript Capture.";
+
+              setUploadState("error", message);
+
+              if (voiceStatus) {
+                voiceStatus.textContent = message;
+              }
+
+            }
+          } else {
+            setUploadState("error", data.error || "Upload failed, try again");
+            if (voiceStatus && data.error) {
+              voiceStatus.textContent = data.error;
+            }
+          }
+        } catch (error) {
+          console.error("Upload failed", error);
+          setUploadState("error", "Upload failed, try again");
+          if (voiceStatus) {
+            voiceStatus.textContent = "Upload failed, try again";
+          }
+        }
+      });
+
+      setRecordingState("idle");
+      setUploadState("idle");
+    </script>
+  </body>
+</html>
